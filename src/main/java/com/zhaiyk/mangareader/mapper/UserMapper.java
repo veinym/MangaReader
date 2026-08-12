@@ -10,7 +10,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface UserMapper {
-    User toEntity(UserCreationDTO dto);
     UserResponseDTO toResponseDTO(User user);
     List<UserResponseDTO> toResponseDTO(List<User> users);
 }
