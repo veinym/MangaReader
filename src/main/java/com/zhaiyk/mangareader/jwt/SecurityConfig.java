@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.disable()) // на этапе локальной разработки можно пока вырубить
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/", "/api/auth/register", "/api/auth/login").permitAll() // Сюда идут логин и регистрация
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/manga/**").permitAll() // Поиск манги разрешаем всем без токена
                         .anyRequest().authenticated() // Комментарии, закладки — только по токену!
                 );
