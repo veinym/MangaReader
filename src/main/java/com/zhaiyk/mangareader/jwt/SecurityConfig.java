@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/manga/**").permitAll() // Поиск манги разрешаем всем без токена
+                        .requestMatchers(HttpMethod.GET, "/api/user/all").hasRole("ADMIN")
                         .anyRequest().authenticated() // Комментарии, закладки — только по токену!
                 );
 

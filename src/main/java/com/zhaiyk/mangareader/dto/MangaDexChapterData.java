@@ -10,6 +10,10 @@ public record MangaDexChapterData(
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ChapterAttributes(
             String chapter,
-            String title
+            String title,
+            String volume,
+            Integer pages,
+            String externalUrl,
+            String publishAt
     ) {}
 }
