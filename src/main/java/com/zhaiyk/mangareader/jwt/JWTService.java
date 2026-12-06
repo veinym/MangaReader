@@ -5,6 +5,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -12,12 +13,17 @@ import java.util.Date;
 
 @Service
 public class JWTService {
-    // Длина ключа должна быть не менее 256 бит (32 символа). У вас здесь 33 символа — отлично.
-    private static final String SECRET_KEY = "SUPERDUPERPUPERKUPERKROKODILDO!?";
     private static final int lifetime = 86400000; // 24 часа
 
-    // В JJWT 0.12+ рекомендуется использовать SecretKey вместо общего Key
-    private final SecretKey key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+    private final SecretKey key;
+
+    public JWTService(@Value("${JWT_SECRET}") String secret) {
+        byte[] secretBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (secret.isBlank() || secretBytes.length < 32) {
+            throw new IllegalArgumentException("JWT_SECRET must contain at least 32 UTF-8 bytes");
+        }
+        this.key = Keys.hmacShaKeyFor(secretBytes);
+    }
 
     public String generateToken(Authentication authentication) {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();

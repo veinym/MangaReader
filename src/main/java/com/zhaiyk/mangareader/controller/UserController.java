@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 import com.zhaiyk.mangareader.service.UserService;
 
@@ -19,8 +20,9 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> getUser(@PathVariable Long id) {
+    public ResponseEntity<UserResponseDTO> getUser(@PathVariable Long id, Authentication auth) {
         UserResponseDTO userResponseDTO =  userService.getUser(id);
+        requireOwnerOrAdmin(userResponseDTO, auth);
         log.info("Getting User with id: {}", id);
         return ResponseEntity.ok(userResponseDTO);
     }
@@ -34,10 +36,19 @@ public class UserController {
 
 
     @DeleteMapping("/{id}/delete")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id, Authentication auth) {
+        requireOwnerOrAdmin(userService.getUser(id), auth);
         userService.deleteUser(id);
         log.info("Deleting User with id: {}", id);
         return ResponseEntity.ok().build();
+    }
+
+    private void requireOwnerOrAdmin(UserResponseDTO user, Authentication auth) {
+        boolean admin = auth.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+        if (!admin && !user.username().equals(auth.getName())) {
+            throw new AccessDeniedException("Access denied");
+        }
     }
 
     // 1. Смена всего пароль тачки срачки
